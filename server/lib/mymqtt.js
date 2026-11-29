@@ -96,6 +96,7 @@ var handlers = [
             found = true;
             oldSong.title = newSong.desc;
             oldSong.shortlist = newSong.shortlist;
+            oldSong.multiplier = newSong.multiplier ?? 1.0;
             oldSong.duration = newSong.playlistInfo.total_duration
           }
         });
@@ -104,6 +105,7 @@ var handlers = [
           let song = createNewSong();
           song.title = newSong.desc;
           song.shortlist = newSong.shortlist;
+          song.multiplier = newSong.multiplier ?? 1.0;
           song.playlist = newSong.name;
           song.duration = newSong.playlistInfo.total_duration
           myUtils.sortSongs();
@@ -245,6 +247,7 @@ function createNewSong() {
     votes: myUtils.getSongCutoff(),
     duration: 0,
     shortlist: false,
+    multiplier: 1.0,
     playlist: "Unknown",
   };
 }

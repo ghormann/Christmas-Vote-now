@@ -38,6 +38,13 @@ function findSnowmanName(id) {
   return answer;
 }
 
+// Votes added on a random bump once a song is above the cutoff.
+// Uses floor(multiplier) from the scheduler, defaulting to 1.
+function getVoteIncrement(song) {
+  const m = Math.floor(Number(song.multiplier));
+  return Number.isFinite(m) && m >= 1 ? m : 1;
+}
+
 function addRandomVotes() {
   dataModel.songs.forEach(function (s) {
     if (dataModel.current.isShortList && !s.shortlist) {
@@ -53,7 +60,7 @@ function addRandomVotes() {
     } else {
       let r = Math.floor(Math.random() * 10);
       if (r < 7 && dataModel.schedulerStatus.isDisplayHours) {
-        s.votes += 1;
+        s.votes += getVoteIncrement(s);
       }
     }
   });
@@ -104,3 +111,4 @@ module.exports.updateHealthStatus = updateHealthStatus;
 module.exports.sortSnowmen = sortSnowmen;
 module.exports.findSnowmanName = findSnowmanName;
 module.exports.getSongCutoff = getSongCutoff;
+module.exports.getVoteIncrement = getVoteIncrement;
