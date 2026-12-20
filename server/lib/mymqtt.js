@@ -16,6 +16,30 @@ var client = undefined;
 var callbacks = [];
 var last_nameGen = moment().subtract(1, "day").toDate();
 
+// Votes added from the admin panel are reported to stats with this source,
+// so they can be told apart from real visitors.
+const ADMIN_SOURCE = "Admin";
+const ADMIN_MAX_VOTES = 100;
+
+// Parses {"id": n, "count": n} from an admin vote topic.
+// Returns null (and logs) when the payload is unusable.
+function parseAdminVoteRequest(message) {
+  let data;
+  try {
+    data = JSON.parse(message.toString());
+  } catch (e) {
+    console.log("Admin vote: invalid JSON", message.toString());
+    return null;
+  }
+  let id = parseInt(data.id);
+  let count = parseInt(data.count);
+  if (!Number.isFinite(id) || !Number.isFinite(count) || count < 1) {
+    console.log("Admin vote: invalid request", data);
+    return null;
+  }
+  return { id: id, count: Math.min(count, ADMIN_MAX_VOTES) };
+}
+
 var handlers = [
   {
     topic: "/christmas/nameQueue",
@@ -156,6 +180,52 @@ var handlers = [
         " because of ",
         data
       );
+    },
+  },
+  {
+    // Admin panel (christmasnamechecker) adding votes to a song.
+    // Payload: {"id": <song id>, "count": <votes to add>}
+    topic: "/christmas/vote/admin/addVotes",
+    callback: function (topic, message) {
+      let req = parseAdminVoteRequest(message);
+      if (!req) {
+        return;
+      }
+      let song = datamodel.songs.find((s) => s.id == req.id);
+      if (!song) {
+        console.log("Admin addVotes: unknown song id", req.id);
+        return;
+      }
+      song.votes += req.count;
+      myUtils.sortSongs();
+      for (let i = 0; i < req.count; i++) {
+        sendVote(song, ADMIN_SOURCE);
+      }
+      console.log("Admin added", req.count, "votes to", song.title, "now", song.votes);
+      fireCallbacks();
+    },
+  },
+  {
+    // Admin panel (christmasnamechecker) adding votes to a snowman.
+    // Payload: {"id": <snowman id>, "count": <votes to add>}
+    topic: "/christmas/vote/admin/addSnowmanVotes",
+    callback: function (topic, message) {
+      let req = parseAdminVoteRequest(message);
+      if (!req) {
+        return;
+      }
+      let who = datamodel.snowmenQueue.find((s) => s.id == req.id);
+      if (!who) {
+        console.log("Admin addSnowmanVotes: unknown snowman id", req.id);
+        return;
+      }
+      who.votes += req.count;
+      myUtils.sortSnowmen();
+      for (let i = 0; i < req.count; i++) {
+        sendSnowmanVote(who.id, ADMIN_SOURCE);
+      }
+      console.log("Admin added", req.count, "votes to snowman", who.name, "now", who.votes);
+      fireCallbacks();
     },
   },
   {
