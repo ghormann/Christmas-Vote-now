@@ -6,6 +6,7 @@ import { faqStore } from '@/stores/faqs'
 import { displayStore } from '@/stores/display'
 import { factsStore } from '@/stores/facts'
 import { trackEvent } from '@/analytics'
+import { inviteToCountdown } from '@/lib/countdown'
 import { HORMANNS_STORY_URL, ordinal, techUrl } from '@/lib/site'
 
 const faq = faqStore()
@@ -78,8 +79,11 @@ onMounted(() => {
         <template v-if="pixelText">{{ pixelText }}</template>
         <template v-else>thousands of</template>
         RGB bulbs that are synchronized to {{ totalDurationMinutes }} minutes of music
-        <em>({{ availSongCount }} unique songs).</em> Join us Christmas Eve as the neighborhood
-        counts down to see the <a :href="techUrl('clock')">Clock</a> hit zero.
+        <em>({{ availSongCount }} unique songs).</em>
+        <template v-if="inviteToCountdown()">
+          Join us Christmas Eve as the neighborhood counts down to see the
+          <a :href="techUrl('clock')">Clock</a> hit zero.
+        </template>
       </p>
       <p class="gjh-padded">
         <RouterLink to="/names">Names</RouterLink> supplied via text message are checked against a

@@ -49,6 +49,8 @@ const fullAddress = `${DISPLAY.streetAddress}, ${DISPLAY.addressLocality}, ${DIS
 //
 // The display opens two days before Thanksgiving (the Tuesday before) and runs
 // nightly through January 1, so the dates are derived rather than typed in.
+// A season that runs longer gets an entry in SEASON_CLOSE_OVERRIDES; keep it in
+// step with src/lib/displayYears.ts in the thehormanns.net repo.
 // ---------------------------------------------------------------------------
 
 /** Thanksgiving Day (US): the fourth Thursday of November. */
@@ -63,12 +65,26 @@ function seasonOpen(year) {
   return new Date(year, 10, thanksgiving(year).getDate() - 2);
 }
 
-/** Closing night: January 1 of the following year. */
+/** Last night (day in January) for seasons that run past New Year's Day. */
+const SEASON_CLOSE_OVERRIDES = {
+  2026: 7
+};
+
+/** Closing night: January 1 of the following year, unless that season was extended. */
 function seasonClose(year) {
-  return new Date(year + 1, 0, 1);
+  return new Date(year + 1, 0, SEASON_CLOSE_OVERRIDES[year] || 1);
 }
 
-/** The moment the last night of the season ends (midnight after January 1). */
+/** The closing date as the FAQ words it: "run every night through ...". */
+function closingPhrase(year) {
+  const close = seasonClose(year);
+  const text = LONG_DATE.format(close);
+  return close.getDate() > 1
+    ? `${text}, extended this season past our usual New Year&rsquo;s Day close`
+    : `New Year&rsquo;s Day, ${text}`;
+}
+
+/** The moment the last night of the season ends (midnight after closing night). */
 function seasonEnd(year) {
   const close = seasonClose(year);
   return new Date(close.getFullYear(), close.getMonth(), close.getDate() + 1);
@@ -76,8 +92,8 @@ function seasonEnd(year) {
 
 /**
  * The season we should be talking about: the one currently running, or — once
- * a season has ended — the next one. January 1 still belongs to the previous
- * November's season.
+ * a season has ended — the next one. Early January, through closing
+ * night, still belongs to the previous November's season.
  */
 function currentSeasonYear(now) {
   const y = now.getFullYear();
@@ -85,7 +101,7 @@ function currentSeasonYear(now) {
   return y;
 }
 
-/** Whether `now` falls between opening night and the end of January 1. */
+/** Whether `now` falls between opening night and the end of closing night. */
 function isInSeason(now) {
   const year = currentSeasonYear(now);
   return now >= seasonOpen(year) && now < seasonEnd(year);
@@ -127,6 +143,7 @@ function tokens({ site = "https://thehormanns.net", now = new Date() } = {}) {
 
     openText: LONG_DATE.format(seasonOpen(year)),
     closeText: LONG_DATE.format(seasonClose(year)),
+    closingPhrase: closingPhrase(year),
     showHours: SHOW_HOURS_TEXT,
 
     fullAddress,
