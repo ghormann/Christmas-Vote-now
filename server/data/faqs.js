@@ -19,7 +19,7 @@ module.exports = [
     audience: ALL,
     question: "When is the Christmas light display open?",
     answer:
-      "We open two days before Thanksgiving ({{openText}} this season) and run every night through New Year&rsquo;s Day, {{closeText}}. The show is on nightly from {{showHours}}."
+      "We open two days before Thanksgiving ({{openText}} this season) and run every night through {{closingPhrase}}. The show is on nightly from {{showHours}}."
   },
   {
     id: "location",
