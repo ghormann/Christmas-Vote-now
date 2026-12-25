@@ -344,7 +344,8 @@ function sendSnowmanVote(id, session) {
     name: myUtils.findSnowmanName(id),
     source: session,
   });
-  client.publish(topic, msg, function (err) {
+  // QoS 1 so the broker holds votes while the stats collector restarts
+  client.publish(topic, msg, { qos: 1 }, function (err) {
     if (err) {
       console.log("Error Publishing to " + topic);
       console.log(err);
@@ -360,7 +361,8 @@ function sendVote(song, session) {
     playlist: song.playlist,
     source: session,
   });
-  client.publish(topic, msg, function (err) {
+  // QoS 1 so the broker holds votes while the stats collector restarts
+  client.publish(topic, msg, { qos: 1 }, function (err) {
     if (err) {
       console.log("Error Publishing to " + topic);
       console.log(err);
